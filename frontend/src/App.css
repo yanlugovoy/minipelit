@@ -1,0 +1,27 @@
+.app {
+  text-align: center;
+  padding: 60px 20px;
+}
+
+h1 {
+  color: #6d28d9;
+  font-size: 48px;
+}
+
+h2 {
+  color: #333;
+}
+
+button {
+  background-color: #7c3aed;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 24px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+button:hover {
+  background-color: #6d28d9;
+}
