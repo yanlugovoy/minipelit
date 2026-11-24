@@ -1,8 +1,11 @@
+require('dotenv').config()
+
 const express = require('express')
 const cors = require('cors')
+const sequelize = require('./database')
 
 const app = express()
-const PORT = 3001
+const PORT = process.env.PORT || 3001
 
 app.use(cors())
 app.use(express.json())
@@ -11,6 +14,18 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' })
 })
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`)
-})
+async function start() {
+  try {
+    await sequelize.authenticate()
+    console.log('Connected to PostgreSQL')
+
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`)
+    })
+  } catch (error) {
+    console.error('Database connection failed:', error.message)
+    process.exit(1)
+  }
+}
+
+start()
