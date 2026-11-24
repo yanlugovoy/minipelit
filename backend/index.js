@@ -4,6 +4,8 @@ const express = require('express')
 const cors = require('cors')
 const sequelize = require('./database')
 
+require('./models/score')
+
 const app = express()
 const PORT = process.env.PORT || 3001
 
@@ -19,11 +21,14 @@ async function start() {
     await sequelize.authenticate()
     console.log('Connected to PostgreSQL')
 
+    await sequelize.sync()
+    console.log('Database synchronized')
+
     app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`)
     })
   } catch (error) {
-    console.error('Database connection failed:', error.message)
+    console.error('Database initialization failed:', error.message)
     process.exit(1)
   }
 }
