@@ -3,8 +3,7 @@ require('dotenv').config()
 const express = require('express')
 const cors = require('cors')
 const sequelize = require('./database')
-
-require('./models/score')
+const scoresRouter = require('./controllers/scores')
 
 const app = express()
 const PORT = process.env.PORT || 3001
@@ -15,6 +14,8 @@ app.use(express.json())
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' })
 })
+
+app.use('/api/scores', scoresRouter)
 
 async function start() {
   try {
