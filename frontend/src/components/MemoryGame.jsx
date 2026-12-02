@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
 import styled from 'styled-components'
 import { createCards } from '../utils/gameUtils'
+import ScoreForm from './ScoreForm'
+import scoresService from '../services/scores'
 
 const Container = styled.main`
   max-width: 480px;
@@ -64,6 +66,11 @@ const Button = styled.button`
   &:hover {
     background-color: #6d28d9;
   }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
 `
 
 const WinMessage = styled.p`
@@ -77,6 +84,9 @@ function MemoryGame() {
   const [flippedCards, setFlippedCards] = useState([])
   const [matchedCards, setMatchedCards] = useState([])
   const [attempts, setAttempts] = useState(0)
+  const [isSaving, setIsSaving] = useState(false)
+  const [isSaved, setIsSaved] = useState(false)
+  const [error, setError] = useState('')
 
   const isWon = matchedCards.length === cards.length
 
@@ -123,11 +133,41 @@ function MemoryGame() {
     }
   }
 
+
+  async function handleSaveScore(playerName) {
+    if (!isWon || isSaving || isSaved) return
+
+    setIsSaving(true)
+    setError('')
+
+    try {
+      await scoresService.createScore(
+        playerName,
+        attempts
+      )
+
+      setIsSaved(true)
+    } catch (error) {
+      setError(
+        error.response?.data?.error ||
+        'Failed to save score. Please try again.'
+      )
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+
   function restartGame() {
+    if (isSaving) return
+
     setCards(createCards())
     setFlippedCards([])
     setMatchedCards([])
     setAttempts(0)
+
+    setIsSaved(false)
+    setError('')
   }
 
   return (
@@ -136,7 +176,9 @@ function MemoryGame() {
 
       <GameInfo>
         <span>Attempts: {attempts}</span>
-        <span>Pairs: {matchedCards.length / 2}/8</span>
+        <span>
+          Pairs: {matchedCards.length / 2}/{cards.length / 2}
+        </span>
       </GameInfo>
 
       <Board>
@@ -166,12 +208,24 @@ function MemoryGame() {
       </Board>
 
       {isWon && (
-        <WinMessage>
-          You won in {attempts} attempts!
-        </WinMessage>
+        <>
+          <WinMessage aria-live="polite">
+            You won in {attempts} attempts!
+          </WinMessage>
+
+          <ScoreForm
+            onSave={handleSaveScore}
+            isSaving={isSaving}
+            isSaved={isSaved}
+            error={error}
+          />
+        </>
       )}
 
-      <Button onClick={restartGame}>
+      <Button
+        onClick={restartGame}
+        disabled={isSaving}
+      >
         New Game
       </Button>
     </Container>
