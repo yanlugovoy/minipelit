@@ -4,16 +4,19 @@ import { createCards } from '../utils/gameUtils'
 import ScoreForm from './ScoreForm'
 import scoresService from '../services/scores'
 
-const Container = styled.main`
+const Container = styled.section`
+  width: 100%;
   max-width: 480px;
-  margin: 40px auto;
-  padding: 20px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 0;
   text-align: center;
 `
 
-const Title = styled.h1`
+const Title = styled.h2`
   color: #6d28d9;
-  font-size: 36px;
+  font-size: 32px;
+  margin-top: 0;
 `
 
 const GameInfo = styled.div`
@@ -79,7 +82,7 @@ const WinMessage = styled.p`
   font-weight: bold;
 `
 
-function MemoryGame() {
+function MemoryGame({ onScoreSaved }) {
   const [cards, setCards] = useState(createCards)
   const [flippedCards, setFlippedCards] = useState([])
   const [matchedCards, setMatchedCards] = useState([])
@@ -133,7 +136,6 @@ function MemoryGame() {
     }
   }
 
-
   async function handleSaveScore(playerName) {
     if (!isWon || isSaving || isSaved) return
 
@@ -147,6 +149,7 @@ function MemoryGame() {
       )
 
       setIsSaved(true)
+      onScoreSaved()
     } catch (error) {
       setError(
         error.response?.data?.error ||
@@ -156,7 +159,6 @@ function MemoryGame() {
       setIsSaving(false)
     }
   }
-
 
   function restartGame() {
     if (isSaving) return
